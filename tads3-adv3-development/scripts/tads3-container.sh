@@ -11,6 +11,9 @@ MANIFEST=""
 GAME_IMAGE=""
 INPUT=""
 RESULTS="tests/container-results"
+SAVE_DIR=""
+TRANSCRIPT=""
+INTERACTIVE=0
 BUILD_KIND=release
 SOURCE=""
 PROVENANCE=""
@@ -32,6 +35,7 @@ Commands:
   check        Check Podman and image availability, then validate the image
   build        Compile a project manifest in a disposable container
   run          Run an existing game image noninteractively or on a terminal
+  interactive  Run an existing game image with a real terminal and optional saves/transcript
   validate     Compile, run a command transcript, and check semantic markers
 
 Project options:
@@ -40,6 +44,9 @@ Project options:
   --output FILE          .t3 image relative to project (required for run/validate)
   --input FILE           command transcript relative to project
   --results-dir DIR      result directory relative to project (default tests/container-results)
+  --save-dir DIR         in-project writable directory mounted at /saves for interactive play
+  --transcript FILE      in-project transcript path for interactive play (host-side PTY capture)
+  --interactive          run the run command with a terminal instead of a transcript
   --debug|--release      compiler mode (default release)
   --expect TEXT          required output marker; repeat as needed
 
@@ -60,6 +67,9 @@ while (($#)); do
         --output) [[ $# -ge 2 ]] || die arguments 'missing value for --output' 2; GAME_IMAGE="$2"; shift 2 ;;
         --input) [[ $# -ge 2 ]] || die arguments 'missing value for --input' 2; INPUT="$2"; shift 2 ;;
         --results-dir) [[ $# -ge 2 ]] || die arguments 'missing value for --results-dir' 2; RESULTS="$2"; shift 2 ;;
+        --save-dir) [[ $# -ge 2 ]] || die arguments 'missing value for --save-dir' 2; SAVE_DIR="$2"; shift 2 ;;
+        --transcript) [[ $# -ge 2 ]] || die arguments 'missing value for --transcript' 2; TRANSCRIPT="$2"; shift 2 ;;
+        --interactive) INTERACTIVE=1; shift ;;
         --expect) [[ $# -ge 2 ]] || die arguments 'missing value for --expect' 2; EXPECTED+=("$2"); shift 2 ;;
         --debug) BUILD_KIND=debug; shift ;;
         --release) BUILD_KIND=release; shift ;;
@@ -101,9 +111,27 @@ run_container() {
         --user "$(id -u):$(id -g)" "${security[@]}" \
         --volume "$(mount_spec "$access")" --workdir /workspace "$IMAGE" "$@"
 }
+run_interactive_container() {
+    local save_dir="$1"; shift
+    local security=(--security-opt label=disable)
+    [[ "${TADS3_CONTAINER_SELINUX:-disable}" == private ]] && security=()
+    "$ENGINE" run --rm --interactive --tty --network=none --userns=keep-id \
+        --user "$(id -u):$(id -g)" "${security[@]}" \
+        --volume "$(mount_spec ro)" --volume "$save_dir:/saves:rw" \
+        --workdir /workspace "$IMAGE" "$@"
+}
 ensure_file() {
     relative_safe "$1" || die arguments "$2 must be a relative path inside the project"
     [[ -f "$PROJECT/$1" ]] || die project "$2 does not exist: $PROJECT/$1"
+}
+ensure_in_project() {
+    local path="$1" label="$2" parent resolved
+    parent="$(dirname "$path")"
+    resolved="$(cd "$parent" 2>/dev/null && pwd -P)" || die arguments "$label parent is not accessible"
+    case "$resolved" in
+        "$PROJECT"|"$PROJECT"/*) ;;
+        *) die arguments "$label must remain inside the project" ;;
+    esac
 }
 do_build() {
     prepare_project; require_image; ensure_file "$MANIFEST" manifest
@@ -120,6 +148,7 @@ do_build() {
     printf 'build=pass\nlog=%s\n' "$PROJECT/$RESULTS/${BUILD_KIND}-build.log"
 }
 do_run() {
+    ((INTERACTIVE == 0)) || { do_interactive; return; }
     prepare_project; require_image; ensure_file "$GAME_IMAGE" output
     [[ -z "$INPUT" ]] || ensure_file "$INPUT" input
     mkdir -p "$PROJECT/$RESULTS"
@@ -145,6 +174,28 @@ do_run() {
         grep -Fq -- "$marker" "$transcript" || die validation "expected marker not found: $marker; transcript: $transcript"
     done
     printf 'runtime=pass\ntranscript=%s\nstderr=%s\n' "$transcript" "$runtime_err"
+}
+do_interactive() {
+    prepare_project; require_image; ensure_file "$GAME_IMAGE" output
+    [[ -z "$INPUT" ]] || die arguments '--input cannot be combined with --interactive'
+    [[ -n "$SAVE_DIR" ]] || die arguments '--save-dir is required for interactive mode'
+    relative_safe "$SAVE_DIR" || die arguments '--save-dir must remain inside the project'
+    mkdir -p "$PROJECT/$SAVE_DIR"
+    local save_path
+    save_path="$(cd "$PROJECT/$SAVE_DIR" && pwd -P)" || die arguments '--save-dir is not accessible'
+    case "$save_path" in
+        "$PROJECT"|"$PROJECT"/*) ;;
+        *) die arguments '--save-dir must remain inside the project' ;;
+    esac
+    [[ -z "$TRANSCRIPT" ]] || relative_safe "$TRANSCRIPT" || die arguments '--transcript must remain inside the project'
+    if [[ -n "$TRANSCRIPT" ]]; then
+        mkdir -p "$(dirname "$PROJECT/$TRANSCRIPT")"
+        ensure_in_project "$PROJECT/$TRANSCRIPT" transcript
+        command -v script >/dev/null 2>&1 || die host 'the script utility is required for --transcript'
+        script -qefc "$(printf '%q ' "$0" run --project "$PROJECT" --output "$GAME_IMAGE" --save-dir "$SAVE_DIR" --interactive)" "$PROJECT/$TRANSCRIPT"
+    else
+        run_interactive_container "$save_path" frob -i plain -p "$GAME_IMAGE"
+    fi
 }
 image_build() {
     require_engine
@@ -173,6 +224,7 @@ case "$MODE" in
         ;;
     build) do_build ;;
     run) do_run ;;
+    interactive) INTERACTIVE=1; do_interactive ;;
     validate) do_build; do_run ;;
     help|-h|--help) usage ;;
     *) usage >&2; die arguments "unknown command: $MODE" 2 ;;

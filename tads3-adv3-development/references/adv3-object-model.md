@@ -37,6 +37,29 @@ sampleDial: Fixture 'brass sample dial' 'sample dial'
 
 When the class already reports open/closed, on/off, contents, or posture, inspect actual output before adding equivalent prose. Override the narrow object hook or lister responsible for duplication; do not globally replace library messages for a one-object issue.
 
+### Verified state patterns
+
+In standard adv3 3.1.3, `OpenableContainer` combines `Openable` and
+`Container`. Its examination path reports open/closed status and uses the
+container contents lister according to visibility. A closed opaque container
+must not make its contents addressable; after `open`, the contents should be
+visible and resolvable. Test both `x container` and `x item`, because a terse
+contents listing is not the same as the item's full description.
+
+`Door` uses openable state and paired-door linkage; `Lockable` supplies
+locked/unlocked examination status and lock actions. `Switch` and related
+`OnOffControl` classes use `makeOn()`/`makeOff()` and their inherited reports.
+Prefer these authoritative properties over parallel flags. State-dependent room
+and object prose may add a semantic detail, but must not repeat a native
+sentence such as an object's closed or locked status.
+
+Opening, closing, locking, unlocking, and switching should each be tested for
+successful and unsuccessful paths. Examine before and after every transition,
+including after restore and undo when the object affects an event or puzzle.
+Whitespace and punctuation are part of observed output: adjacent generated
+fragments need explicit spaces, and custom `desc` should not cause an inherited
+status report to become a duplicate sentence.
+
 ## Scope, visibility, and senses
 
 Location alone does not prove that the parser can resolve an object. Containment, open/closed state, illumination, sensory connectors, actor point of view, and special scope rules matter. Test the player-visible command in the relevant state.

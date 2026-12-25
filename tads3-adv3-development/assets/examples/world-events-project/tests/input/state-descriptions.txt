@@ -1,0 +1,9 @@
+x cabinet
+x note
+open cabinet
+x cabinet
+x note
+close cabinet
+x cabinet
+quit
+y

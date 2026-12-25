@@ -1,5 +1,25 @@
 # Provisioning test results
 
+## Version 1.5.0 baseline and validation, 2026-12-25
+
+Baseline before editing: the checkout was clean at the existing 1.4.0
+manifest. `tests/run.sh` passed all 41 provisioning scenarios and its existing
+container-interface suite; `tests/adv3-stabilization.sh`, `tests/world-events.sh`,
+and `scripts/tads3-container.sh check` also passed with the existing image at
+that time. No source downloads, image rebuilds, package installation, or host
+configuration changes were performed.
+
+After the 1.5.0 edits, shell syntax, manifest JSON, the updated offline
+container-interface mock, `tests/adv3-stabilization.sh`,
+`tests/world-events.sh`, and the new `tests/description-state.sh` passed with
+the existing `localhost/tads3-dev:2.0` image. `tests/parser-coverage.sh` also
+passed, checking natural scenery/furniture/container commands without generic
+parser failures. The state fixture verified hidden
+closed contents, visible open contents, and no duplicate native closed-state
+report. A real PTY smoke test and host-side transcript capture also passed;
+the generated smoke artifacts were removed after inspection. Save/restore and
+undo remain documented manual procedures, not automated evidence.
+
 ## Scenery and event regression, 2026-11-13
 
 - `tests/run.sh`: exit 0 both before and after the feature changes; 41

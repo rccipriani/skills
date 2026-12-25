@@ -11,6 +11,21 @@
 
 Compilation alone does not prove parser resolution, implicit actions, inherited reports, containment, scope, or event timing.
 
+## Three complementary playtest layers
+
+- **Solution testing** demonstrates that a fair release path can complete the
+  game and reach the intended ending.
+- **Exploratory testing** starts from player-visible state and tries reasonable
+  commands without relying on the author's walkthrough: examine prominent
+  objects, use ordinary synonyms, explore furniture/containers/doors/machinery
+  and NPCs, try alternate action orders, and inspect generic refusals.
+- **State regression** repeats examination and actions before and after state
+  changes, confirms failed actions do not mutate state, checks scope and
+  available actions, and tests recovery from plausible mistakes.
+
+Keep the original exploratory transcript immutable. Derived regression inputs
+may normalize wrapping or add semantic markers, but must live separately.
+
 ## FrobTADS transcript pattern
 
 For FrobTADS 2.0, a useful non-interactive invocation is:
@@ -21,7 +36,14 @@ frob -i plain -p build/game.t3 < tests/feature.txt > "$output"
 
 Confirm options against `frob --help` on other versions. Capture output in `mktemp`, install a cleanup trap, and include any required quit confirmation so the process cannot wait for a person.
 
-Plain output can wrap at a fixed width. Assert several stable semantic fragments rather than one complete prose line. Make assertions specific enough that an unrelated object cannot satisfy them.
+Plain output can wrap at a fixed width. Assert several stable semantic
+fragments rather than one complete prose line. Use command-specific output
+blocks rather than searching the whole transcript. Use ordered semantic
+markers, exact occurrence counts where appropriate, positive and negative
+assertions, and assertions that an unsuccessful command did not change state.
+Normalize whitespace only to tolerate interpreter line wrapping; do not
+normalize away command boundaries. A phrase elsewhere in the transcript must
+not satisfy a feature belonging to another command or state.
 
 ## Test design
 
@@ -60,3 +82,13 @@ For every noun or action emphasized by prose, ask:
 - Can the player diagnose a failed precondition without being handed a complete solution?
 
 Blind-play evidence outranks author familiarity: a technically valid puzzle can still be unfair if vocabulary, feedback, or state visibility is poor.
+
+## Interactive container testing
+
+Automated transcript execution and interactive play are separate interfaces.
+Use `scripts/tads3-container.sh interactive` for a PTY and ordinary stdin/stdout;
+use `--save-dir` for a narrow writable save mount and `--transcript` for a host
+PTY recording. The compiled project remains read-only. Test clean termination,
+save to `/saves/name.t3`, then start a later disposable container with the same
+save directory and restore that file. Do not call PTY behavior verified from a
+mock alone; retain a real smoke transcript when the runtime permits it.

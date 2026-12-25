@@ -54,3 +54,27 @@ Other distributions can differ. Record discovered paths rather than hard-coding 
 - Scoring: `score.t` and Library Reference.
 
 When uncertain, search class or method names in both the Library Reference and installed `.t` source. Record the library version supporting the conclusion.
+
+## Read-only discovery inside the reusable container
+
+When no native installation exists, use the verified reusable image as an
+offline source of truth. The image keeps the compiler, headers, standard adv3
+source, English grammar, samples, and any separately installed manuals under
+its FrobTADS prefix. Run a read-only shell with the selected image and inspect
+paths such as:
+
+```sh
+podman run --rm --network=none --userns=keep-id \
+  --volume "$PWD:/workspace:ro" --workdir /workspace \
+  localhost/tads3-dev:2.0 /bin/bash -lc \
+  'find /opt/frobtads/share/frobtads/tads3 -maxdepth 4 -type f | sort'
+```
+
+Then read `lib/adv3/adv3.h`, `objects.t`, `thing.t`, `action.t`, `actions.t`,
+`parser.t`, `events.t`, `actor.t`, and `en_us/en_us.t` in that same image. Use
+the project’s exact image/compiler version and record the paths and version in
+the evidence report. This is discovery only: do not copy third-party source or
+manuals into the skill without reviewing redistribution terms. If the local
+Podman environment cannot allocate its runtime directory, inspect an existing
+verified source cache or report container discovery as blocked rather than
+guessing an API.

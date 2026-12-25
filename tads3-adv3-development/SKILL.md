@@ -17,10 +17,10 @@ Copy this entire directory to `${CODEX_HOME}/skills/tads3-adv3-development` or, 
 2. Determine whether the project uses standard adv3. Check includes and `-lib` entries instead of guessing.
 3. Choose native or reusable-container mode. Run `scripts/tads3-toolchain.sh check` when native toolchain locations or versions are unknown. Run `scripts/tads3-container.sh check` for container mode. Read [toolchain-provisioning.md](references/toolchain-provisioning.md) for installation, validation, or repair work and [container-development.md](references/container-development.md) for isolated builds and gameplay tests.
 4. Consult the relevant reference below before using an unfamiliar class, method, macro, hook, or compiler option. Prefer the installed library source and official manuals over memory.
-5. Model the world with existing adv3 classes and one authoritative state representation. Audit every concrete noun introduced by room prose: make expected objects parser-addressable, select semantic scenery/furniture classes, and test the prose vocabulary and plausible interactions. Read [scenery-and-furniture.md](references/scenery-and-furniture.md) for this audit and class-selection rules.
+5. Treat the recursive world-coverage audit as a completion criterion for every newly generated game and every substantive prose revision. Review room, object, conditional, first-visit, event, and action-response prose; map reasonable concrete nouns to parser-addressable adv3 objects or documented intentional exclusions; and retain the completed inventory. Read [scenery-and-furniture.md](references/scenery-and-furniture.md) for the required template and class-selection rules.
 6. When suspense, delayed consequences, changing environments, sensory effects, or NPC routines matter, choose the verified scheduling mechanism and manage its reference, duplicate prevention, cancellation, persistent stage, and cleanup explicitly. Read [event-driven-gameplay.md](references/event-driven-gameplay.md); validate first-run timing, repetition, cancellation, room transitions, and sensory suppression.
-7. Compile after meaningful changes. Add focused runtime coverage and exercise natural player phrasing, failure paths, state changes, inherited behavior, and event negative cases.
-8. Run the complete project suite and a release build. Review output, not merely exit status. Report assumptions and unresolved uncertainty.
+7. Compile after meaningful changes. Run solution, exploratory, and state-regression coverage; exercise natural player phrasing, failure paths, state changes, inherited behavior, and event negative cases. Preserve original exploratory transcripts separately from derived regression inputs.
+8. Run the complete project suite and a release build. Review output, not merely exit status. Report assumptions, observed evidence, and unresolved or untested behavior.
 
 Do not install packages, invoke privilege escalation, download code, overwrite a working toolchain, or change global configuration without explicit authorization. `check`, `validate`, `fetch`, `install`, and `repair` are distinct operations; acquisition and installation require separate approval.
 
@@ -66,6 +66,8 @@ scripts/tads3-container.sh check
 scripts/tads3-container.sh validate --project /path/to/project \
   --manifest game.t3m --output build/game.t3 --input tests/smoke.txt \
   --expect '[GAME ready]'
+scripts/tads3-container.sh interactive --project /path/to/project \
+  --output build/game.t3 --save-dir tests/saves --transcript tests/play.log
 ```
 
 Container compilation and gameplay are offline, disposable, rootless-Podman operations. They never depend on a host TADS installation. Do not authorize an image pull, package installation, source download, or SELinux relabel merely because a project needs compilation.
@@ -83,6 +85,12 @@ documents above.
 Use `assets/examples/world-events-project/` and `tests/world-events.sh` for a
 compiled furnished-room example and verified `Fuse`, `Daemon`, `SenseFuse`,
 room-entry, duplicate-prevention, staged-event, and cleanup behavior.
+
+Use `tests/description-state.sh` for native open/closed container reports,
+hidden contents, visible contents, and duplicate-description checks. Interactive
+container gameplay is intentionally separate from automated transcript runs;
+use the `interactive` command for a PTY, and keep saves/transcripts in narrow
+in-project directories.
 
 ## Evidence rules
 

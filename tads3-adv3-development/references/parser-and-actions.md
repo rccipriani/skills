@@ -92,6 +92,21 @@ Literal text is not a resolved world object. Use `DefineLiteralAction` or the ap
 
 Blind or ordinary play frequently reveals commands that are physically reasonable but unsupported. For each prominent object, test likely verbs suggested by its description and role. Give a specific refusal or safe synonym when it improves the model. Do not add a broad custom parser layer merely to catch isolated commands.
 
+Exploratory play should include environmental examination, ordinary synonyms,
+furniture, containers, doors, machinery, NPCs, alternative action orders, and
+plausible mistakes. Record the original player-visible transcript first; only
+then derive a focused regression input. Classify each defect as missing
+vocabulary, unmodeled scenery, missing affordance, parser ambiguity,
+inappropriate generic refusal, contradictory description, incorrect object
+state, scope/containment error, unfair clue or prerequisite, potential dead
+end, or event/NPC behavior issue.
+
+An AI-assisted exploratory player may propose commands from only the current
+player-visible transcript, but should not receive the author's walkthrough or
+hidden state. A fresh context is preferred. Treat its observations as evidence
+to inspect and reproduce, not as proof until a focused standard-adv3 test
+reproduces the behavior.
+
 ## Primary evidence
 
 - Technical Manual: `techman/t3verb.htm`, `techman/t3action.htm` where installed.

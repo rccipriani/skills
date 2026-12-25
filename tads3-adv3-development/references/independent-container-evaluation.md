@@ -21,6 +21,29 @@ winning transcript plus focused failure/state tests, and use semantic markers
 for the lock transition, timed event, score, NPC state response, and victory.
 Diagnose and correct defects until both configurations pass.
 
+Complete and retain a recursive world-coverage inventory, preserve the original
+exploratory transcript separately from derived tests, and perform solution,
+exploratory, and state-regression playtests. Include stateful descriptions,
+realistic furniture/container/door interactions, an NPC routine, sensory and
+recurring events, and a save/restore or documented manual persistence
+procedure.
+
+Score each area as observed, inferred, or untested; do not infer a pass:
+
+| Area | Passing evidence |
+|---|---|
+| Toolchain and container | image discovery, offline release/debug builds, and clean termination |
+| World completeness | inventory covers room/object/conditional/event prose recursively, including exclusions |
+| Parser affordances | natural synonyms, prominent nouns, furniture, containers, doors, machinery, NPC commands |
+| State descriptions | open/closed, locked/unlocked, on/off, contents visibility, no duplicate/stale reports |
+| Events and NPC | timing, duplicate prevention, cancellation, sensory suppression, routine/state transitions |
+| Fairness | failed actions explain prerequisites, no tested dead end, reachable ending |
+| Persistence | executed save/restore and undo evidence, or clearly marked manual procedure |
+| QA and release separation | command-specific assertions, negative checks, debug-only coverage, release victory |
+| Blind-playtest handling | player-visible transcript preserved; no promise of tool-call secrecy |
+
+The evaluation session must not modify the installed skill.
+
 ## Evidence and report
 
 Keep all of this below the evaluation workspace on the host:

@@ -66,6 +66,13 @@ grep -Fq -- '--network=none' "$TMP/podman.log"
 grep -Fq -- '--userns=keep-id' "$TMP/podman.log"
 grep -Fq "$PROJECT:/workspace:ro" "$TMP/podman.log"
 grep -Fq 'manifests/story.t3m' "$TMP/podman.log"
+mkdir -p "$PROJECT/tests/saves"
+run "$SCRIPT" interactive --project "$PROJECT" --output build/story.t3 \
+    --save-dir tests/saves </dev/null
+grep -Fq -- '--interactive' "$TMP/podman.log"
+grep -Fq -- '--tty' "$TMP/podman.log"
+grep -Fq "$PROJECT:/workspace:ro" "$TMP/podman.log"
+grep -Fq "$PROJECT/tests/saves:/saves:rw" "$TMP/podman.log"
 expect_fail 'compile failed' env MOCK_BUILD_FAIL=1 "$SCRIPT" build --project "$PROJECT" --manifest manifests/story.t3m
 expect_fail 'runtime failed' env MOCK_RUNTIME_FAIL=1 "$SCRIPT" run --project "$PROJECT" --output build/story.t3 --input tests/play.txt
 expect_fail 'expected marker not found' "$SCRIPT" run --project "$PROJECT" --output build/story.t3 --input tests/play.txt --expect '[MISSING]'

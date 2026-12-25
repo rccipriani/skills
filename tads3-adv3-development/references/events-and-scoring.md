@@ -44,6 +44,16 @@ alignmentAchievement.awardPointsOnce();
 
 Award meaningful accomplishments, not arbitrary parser commands. Avoid scores that unintentionally reveal undiscovered puzzle structure. Test score notification settings, `SCORE`, `FULL SCORE`, duplicate attempts, undo, restore, and every alternate path to the milestone.
 
+## Persistence and lifecycle checks
+
+For a pending `Fuse` or recurring `Daemon`, test save immediately before the
+next eligible callback, restore in a later interpreter process, and verify the
+remaining timing rather than restarting the schedule. Test undo across callback
+execution, repeated starts, cancellation followed by additional turns, and
+cleanup after the associated narrative sequence ends. Test sensory events both
+inside and outside their perceptible range: hidden narration must not imply
+that the persistent world mutation was skipped.
+
 ## Primary evidence
 
 - Installed standard-adv3 `action.t`, `exec.t`, `events.t`, `score.t`.

@@ -75,12 +75,12 @@ oakChair: Chair 'overturned oak wooden chair/seat' 'oak chair' @lab
 
 cabinet: OpenableContainer
     'glass fronted glass-fronted display cabinet/cupboard' 'glass-fronted cabinet' @lab
-    "The cabinet is <<isOpen ? 'open' : 'closed'>>. [WORLD cabinet] "
+    "The cabinet has a glass front and a brass latch. [WORLD cabinet] "
     initiallyOpen = nil
 ;
 
 + cabinetNote: Thing 'folded paper inventory note' 'inventory note'
-    "The note lists missing instruments. "
+    "The note lists missing instruments. [WORLD note-visible] "
 ;
 
 plasterArch: RoomPart 'cracked plaster arch/archway' 'plaster arch' @lab

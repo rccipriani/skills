@@ -119,7 +119,26 @@ scheduled event, restore, and confirm remaining timing manually if automated
 file-prompt control is unavailable.
 
 The deterministic example is `assets/examples/world-events-project/`; run
-`tests/world-events.sh`. Its automated coverage does not include save/restore.
+`tests/world-events.sh`. Its automated coverage includes duplicate prevention,
+cancellation, room return, and sensory suppression, but not file-prompt
+save/restore or undo. Those remain manual unless the target interpreter and
+harness provide reliable scripted file handling.
+
+## Persistence test procedure
+
+1. Start the event and save immediately before its pending callback, using an
+   in-project save directory or `/saves/name.t3` in the interactive container.
+2. Quit cleanly, launch a new disposable container with the same save directory,
+   restore the file, and issue zero-time status plus ordinary turns.
+3. Confirm the callback fires at the remaining scheduled time exactly once,
+   that a sensory message is absent/present according to range, and that the
+   persistent state marker changed even when narration was suppressed.
+4. In the original process, undo across the callback and verify both the event
+   stage and world state return to the earlier values. Cancel the event and
+   spend additional turns to prove no stale callback remains.
+
+Record this as manual evidence when prompts cannot be driven safely. Do not
+label unexecuted save/restore or undo behavior verified.
 
 ## Primary evidence
 

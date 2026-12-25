@@ -61,6 +61,29 @@ Every normal operation uses `--rm`, `--network=none`, `--userns=keep-id`, and
 the host UID/GID. There is no privileged mode, Podman socket, home-directory,
 credential, or Codex mount. Generated files consequently remain host-owned.
 
+## Interactive gameplay and persistent saves
+
+Automated `run`/`validate` commands consume a file transcript and write
+host-side logs. For ordinary terminal gameplay use:
+
+```sh
+scripts/tads3-container.sh interactive \
+  --project "/work/My Game" --output build/my-game.t3 \
+  --save-dir tests/saves --transcript tests/interactive.log
+```
+
+The command allocates stdin/stdout/TTY, forwards live game output, and uses a
+read-only `/workspace` mount plus a narrow writable `/saves` mount. The optional
+host-side PTY recording is separate from the game's stdin transcript. Save from
+the game to `/saves/name.t3`; a later invocation with the same `--save-dir` can
+restore it in a new disposable container. The wrapper requires a relative
+in-project save directory, refuses input transcripts in interactive mode, and
+does not mount a home directory, credentials, or Codex configuration.
+
+Use `run`/`validate` for deterministic assertions and `interactive` for a real
+terminal smoke test. A successful mock-interface test does not establish live
+PTY behavior.
+
 ## SELinux behavior
 
 The default is `TADS3_CONTAINER_SELINUX=disable`: label separation is disabled

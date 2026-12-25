@@ -91,13 +91,16 @@ Start with inherited behavior and run the command before customizing it.
 - Prefer standard `Open`, `SitOn`, `LieOn`, `StandOn`, `Take`, and containment
   actions. Do not add a custom action merely to rephrase inherited output.
 
-## Scenery coverage audit
+## Required recursive world-coverage audit
 
-Perform this review per room; it is intentionally human-guided and introduces
-no LLM or NLP dependency into tests.
+This audit is a completion criterion for a newly generated game and for every
+substantive prose change. Perform it per room and retain the inventory with the
+project. It is intentionally human-guided and introduces no LLM or NLP
+dependency into tests.
 
-1. Extract concrete physical noun phrases from room `desc`, first-visit text,
-   special descriptions, action responses, and state-dependent variants.
+1. Extract concrete physical noun phrases from every room description,
+   first-visit text, conditional/state-dependent description, event output,
+   action response, and NPC response.
 2. Repeat the extraction for every addressable object's `desc` and other prose
    reached in the first pass. Continue to a fixed point: a newly modeled object
    can itself introduce another concrete noun. This recursive step is required;
@@ -117,8 +120,22 @@ no LLM or NLP dependency into tests.
    unimplemented references.
 8. Keep a transcript with semantic output/state assertions. Include at least
    one noun introduced only by another object's description, so regression
-   coverage proves the audit is recursive. Compilation alone
-   does not establish coverage.
+   coverage proves the audit is recursive. Compilation alone does not establish
+   coverage. Repeat the audit after substantive prose changes.
+
+## Reusable coverage inventory
+
+Copy this table into the project and add one row for each concrete reference:
+
+| Room or location | Referenced noun or phrase | Source of the reference | Corresponding TADS object | Selected adv3 class | Supported vocabulary | Expected interactions | Test status | Justification for intentional exclusion |
+|---|---|---|---|---|---|---|---|---|
+| Workshop | brass valve | room description | `fuelValve` | `Fixture` | `brass valve/handle` | examine, turn | tested | — |
+| Workshop | distant thunder | atmospheric response | — | — | — | — | reviewed | abstract/atmospheric detail |
+
+The final column is required when no object is created. Do not create objects
+for abstract, metaphorical, distant, or purely atmospheric prose merely to make
+the table look complete. Rewrite misleading concrete prose or explain why a
+non-addressable detail is intentional.
 
 The furnished-room fixture and automated audit examples are in
 `assets/examples/world-events-project/` and `tests/world-events.sh`.

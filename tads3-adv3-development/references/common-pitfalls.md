@@ -18,6 +18,44 @@ The findings below are reusable and verified against standard adv3 3.1.3 source 
 
 **Pattern:** Inspect runtime output and override the narrow lister/state hook on that object. Do not globally rewrite messages.
 
+## Closed contents revealed too early
+
+**Problem:** A closed opaque container's item can be examined or its full
+description appears before opening.
+
+**Root cause:** The item was placed outside the container, or custom scope or
+description prose bypassed the library's containment rules.
+
+**Pattern:** Use an actual `OpenableContainer`, keep the item contained, and
+test both the container and item before and after `open`. Treat a visible item
+listing as separate evidence from a successful `x item` command.
+
+## State text is duplicated or stale
+
+**Problem:** Output says an object is closed twice, or remains “on” after it is
+off.
+
+**Root cause:** Custom `desc` repeats an inherited report or reads a second flag
+instead of the native `isOpen`, `isLocked`, or `isOn` state.
+
+**Pattern:** Let native adv3 status and contents reports stand when they are
+correct. Add only object-local semantic prose, derive it from authoritative
+state, and test exact state transitions with whitespace-normalized,
+command-specific assertions.
+
+## Event state is mistaken for narration
+
+**Problem:** A sensory event appears not to have happened because its message
+was suppressed, or a restored event is registered twice.
+
+**Root cause:** Scheduling, callback execution, sensory visibility, and saved
+world state were treated as one concern.
+
+**Pattern:** Assert persistent state independently from narration; save before a
+pending event, restore, undo across execution, cancel, wait several turns, and
+inspect for duplicate callbacks. If the interpreter harness cannot automate a
+file prompt, document the manual procedure and do not claim execution.
+
 ## Ambiguous vocabulary
 
 **Problem:** A short noun phrase matches multiple visible objects.
